@@ -1,252 +1,42 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Kingsley Online Store</title>
-  <style>
-  
-.product a {
-    display: inline-block;
-    background-color: #172D45;
-    color: white;
-    text-decoration: none;
-    padding: 10px 20px;
-    border-radius: 5px;
-    font-weight: bold;
-}
-
-  
-section {
-    padding: 25px;
-    text-align: center;
-}
-
-.products {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
-}
-
-.product {
-    background-color: white;
-    padding: 15px;
-    width: 220px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px gray;
-}
-  
-
-.product img {
-    width: 100%;
-    height: 160px;
-    object-fit: cover;
-}
-
-.product button {
-    background-color: #172D45;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 5px;
-}
-
-  
-nav {
-    background-color: #243F5C;
-    padding: 15px;
-    text-align: center;
-}
-
-nav a {
-    color: white;
-    text-decoration: none;
-    margin: 10px;
-    font-weight: bold;
-}
-
-    body {
-        margin: 0;
-        font-family: Arial, sans-serif;
-        background-color: #f4f4f4;
-    }
-
-    header {
-        background-color: #172D45;
-        color: white;
-        text-align: center;
-        padding: 30px;
-    }
-
-    header h1 {
-        font-size: 28px;
-    }
-
-    header p {
-        font-size: 16px;
-    }
-    #about {
-    background-color: white;
-    padding: 30px;
-    text-align: center;
-    margin-top: 20px;
-}
-
-#contact {
-    background-color: #172D45;
-    color: white;
-    padding: 30px;
-    text-align: center;
-    margin-top: 20px;
-}
-
-#contact a {
-    display: inline-block;
-    background-color: #25D366;
-    color: white;
-    text-decoration: none;
-    padding: 12px 20px;
-    border-radius: 5px;
-    font-weight: bold;
-}
-
-footer {
-    background-color: #101F30;
-    color: white;
-    text-align: center;
-    padding: 25px;
-    margin-top: 20px;
-}
-
-footer p {
-    font-size: 14px;
-}
-
-@media (max-width: 600px) {
-
-    header h1 {
-        font-size: 23px;
-    }
-
-    nav a {
-        display: inline-block;
-        margin: 7px;
-        font-size: 14px;
-    }
-
-    .products {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .product {
-        width: 85%;
-    }
-
-}
-
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Shop fashion, drawing tools and everyday products at Kingsley Online Store.">
+<title>Kingsley Online Store</title>
+<style>
+:root{--navy:#142b45;--blue:#244766;--gold:#f5a623;--bg:#f4f6f8;--ink:#202833;--muted:#687585;--green:#168b50}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input{font:inherit;cursor:pointer}.top{background:#0c2035;color:#e8eef5;text-align:center;padding:8px;font-size:12px}.head{background:var(--navy);color:white}.headin{max-width:1200px;margin:auto;padding:16px 20px;display:grid;grid-template-columns:230px 1fr auto;gap:18px;align-items:center}.brand{font-weight:800;font-size:20px;color:white;text-decoration:none}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:1.5px;margin-top:4px}.search{display:flex;background:white;border-radius:6px;overflow:hidden;height:43px}.search input{flex:1;min-width:0;border:0;padding:0 13px;outline:0}.search button{border:0;background:var(--gold);padding:0 18px;font-weight:bold}.cartbtn{background:transparent;color:white;border:1px solid #7890a7;border-radius:6px;padding:11px;font-weight:bold}.count{background:var(--gold);color:#142b45;border-radius:50%;padding:3px 7px;margin-left:4px}.nav{background:var(--blue);padding:13px max(20px,calc((100% - 1160px)/2));display:flex;gap:25px;overflow:auto}.nav a{color:white;text-decoration:none;font-size:13px;font-weight:bold;white-space:nowrap}main{max-width:1200px;margin:auto;padding:22px}.hero{background:linear-gradient(110deg,#142b45,#3a6687);border-radius:12px;padding:35px;color:white;display:flex;align-items:center;justify-content:space-between;min-height:210px}.hero small{color:#ffd27e;letter-spacing:2px;font-weight:bold}.hero h1{font-size:clamp(28px,4vw,44px);margin:10px 0}.hero p{max-width:580px;line-height:1.6;color:#e5edf5}.hero a{display:inline-block;background:var(--gold);color:#172638;text-decoration:none;padding:12px 18px;border-radius:5px;font-weight:bold}.hero .emoji{font-size:100px;padding:0 25px}.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 28px}.benefits div{background:white;border:1px solid #e3e8ee;border-radius:8px;text-align:center;padding:14px;font-size:13px;font-weight:bold}.benefits b{display:block;font-size:22px;margin-bottom:5px}.sectionhead{margin:28px 0 14px}.sectionhead h2{color:var(--navy);margin:0;font-size:23px}.sectionhead p{color:var(--muted);font-size:13px}.cats{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}.cat{border:1px solid #d8e0e8;background:white;color:var(--navy);border-radius:22px;padding:10px 15px;font-weight:bold;font-size:13px}.cat.active,.cat:hover{background:var(--navy);color:white}.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.product{background:white;border:1px solid #e5e9ef;border-radius:9px;overflow:hidden;box-shadow:0 2px 8px #142b4510}.photo{height:185px;background:#f0f2f5;display:grid;place-items:center}.photo img{width:100%;height:100%;object-fit:contain}.info{padding:14px}.kind{font-size:10px;color:#778493;text-transform:uppercase;letter-spacing:1px;font-weight:bold}.info h3{font-size:15px;min-height:34px;margin:7px 0}.price{font-weight:bold;color:var(--navy);margin:0 0 12px}.ask{font-size:13px;color:#956313}.add{width:100%;background:var(--navy);color:white;border:0;border-radius:5px;padding:11px;font-weight:bold}.add:hover{background:var(--blue)}.empty{grid-column:1/-1;text-align:center;padding:30px;background:white;border-radius:8px;color:var(--muted)}.about,.contact{background:white;border-radius:10px;padding:24px;margin-top:25px;line-height:1.7}.about h2,.contact h2{color:var(--navy)}.contact{text-align:center;background:#eaf0f5}.contact a{display:inline-block;background:var(--green);color:white;padding:11px 17px;border-radius:5px;text-decoration:none;font-weight:bold}footer{margin-top:25px;background:#0c2035;color:#dce5ee;text-align:center;padding:22px;font-size:12px}.overlay{position:fixed;inset:0;background:#07182b99;z-index:10;opacity:0;visibility:hidden;transition:.2s}.overlay.show{opacity:1;visibility:visible}.drawer{position:fixed;right:0;top:0;height:100%;width:min(430px,100%);background:white;z-index:11;transform:translateX(105%);transition:.25s;display:flex;flex-direction:column}.drawer.show{transform:none}.drawerhead{padding:17px;border-bottom:1px solid #e5e9ef;display:flex;justify-content:space-between;align-items:center}.drawerhead h2{margin:0;color:var(--navy)}.close{border:0;border-radius:50%;width:34px;height:34px;font-size:20px}.items{padding:14px 18px;overflow:auto;flex:1}.emptycart{text-align:center;color:var(--muted);padding:45px 10px}.item{display:grid;grid-template-columns:60px 1fr auto;gap:10px;padding:12px 0;border-bottom:1px solid #e5e9ef;align-items:center}.item img{width:60px;height:60px;object-fit:contain;background:#f1f3f6}.item h3{font-size:13px;margin:0 0 5px}.item p{font-size:12px;color:var(--muted);margin:0}.qty{display:flex;align-items:center;gap:8px;margin-top:7px}.qty button{width:25px;height:25px;border:1px solid #d5dde6;background:white;border-radius:4px}.remove{display:block;border:0;background:none;color:#b33a3a;font-size:11px;padding:5px 0}.bottom{border-top:1px solid #e5e9ef;padding:16px 18px}.subtotal{display:flex;justify-content:space-between;font-weight:bold}.note{font-size:11px;color:var(--muted);line-height:1.5}.checkout{width:100%;background:var(--green);color:white;border:0;border-radius:6px;padding:14px;font-weight:bold}.checkout:disabled{opacity:.45;cursor:not-allowed}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;background:var(--navy);color:white;padding:11px 16px;border-radius:6px;z-index:20;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.headin{grid-template-columns:190px 1fr auto;gap:10px}}@media(max-width:650px){.headin{grid-template-columns:1fr auto;padding:13px}.brand{font-size:17px}.search{grid-column:1/-1;grid-row:2}.cartbtn{font-size:12px;padding:9px}main{padding:14px}.hero{padding:25px 19px;min-height:185px}.hero .emoji{font-size:58px;padding:0}.benefits{gap:7px}.benefits div{font-size:11px;padding:10px 4px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.photo{height:145px}.info{padding:11px}.info h3{font-size:13px}.sectionhead h2{font-size:20px}}@media(max-width:360px){.products{grid-template-columns:1fr}.photo{height:190px}}
+</style>
 </head>
-
 <body>
-
-    <header>
-        <h1>KINGSLEY ONLINE STORE</h1>
-        <p>Quality products at affordable prices.</p>
-    </header>
-
-<nav>
-    <a href="#">Home</a>
-    <a href="#shop">Shop</a>
-    <a href="#about">About Us</a>
-    <a href="#contact">Contact</a>
-</nav>
-
-<section id="shop">
-
-    <h2>Our Products</h2>
-
-    <p>Discover quality products at affordable prices.</p>
-
-    <div class="products">
-
-        <div class="product">
-            <img src="IMG-20261204-WA0254.jpg" alt="Bola Down">
-            <h3>Bola Down</h3>
-            <p>GH₵100</p>
-
-            <a href="https://wa.me/233509265630?text=I%20want%20to%20order%20Bola%20Down" target="_blank">
-    Order Now
-</a>
-        </div>
-
-        <div class="product">
-           <p>GH₵120</p>
-             <img src="IMG-20261204-WA9430.jpg" alt="Fashion Bola Down">
-            <h3>Fashion Bola Down</h3>
-            <a href="https://wa.me/233509265630?text=I%20want%20to%20order%20Fashion%20Bola%20Down" target="_blank">
-    Order Now
-            </a>
-        </div>
-          <div class="product">
-           <p>GH₵....</p>
-             <img src="d493737c29dcb480cffe927a6ec24645.png" alt="artist brush">
-            <h3>Artist Brush</h3>
-            <a href="https://wa.me/233509265630?text=I%20want%20to%20order%20Fashion%20Bola%20Down" target="_blank">
-    Order Now
-            </a>
-        </div>
-
-
-    </div>
-
-</section>
-<section id="about">
-
-    <h2>About Us</h2>
-
-    <p>
-        Welcome to Kingsley Online Store!
-        We provide quality products at
-        affordable prices.
-
-        Our goal is to make online shopping
-        easy, convenient and affordable
-        for everyone in Ghana.
-    </p>
-
-</section>
-
-<section id="contact">
-
-    <h2>Contact Us</h2>
-
-    <p>Have questions? We are happy to help!</p>
-
-    <p>Location: Ghana</p>
-
-    <p>Business: Kingsley Online Store</p>
-
-    <a href="https://wa.me/233509265630">
-        Chat With Us on WhatsApp
-    </a>
-
-</section>
-
-<footer>
-
-    <h3>Kingsley Online Store</h3>
-
-    <p>Quality products at affordable prices.</p>
-
-    <p>Ghana</p>
-
-    <p>© 2026 Kingsley Online Store.</p>
-
-    <p>All Rights Reserved.</p>
-
-</footer>
-
-
-</body>
-
-</html>
+<div class="top">Welcome to Kingsley Online Store · Quality products at affordable prices</div>
+<header class="head"><div class="headin"><a class="brand" href="#">KINGSLEY ONLINE STORE<small>SHOP EVERYTHING YOU LOVE</small></a><form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="Search dresses, drawing tools and more..."><button>Search</button></form><button class="cartbtn" id="openCart">🛒 Cart <span class="count" id="count">0</span></button></div></header>
+<nav class="nav"><a href="#">Home</a><a href="#shop">All Products</a><a href="#shop" data-nav="Dresses">Dresses</a><a href="#shop" data-nav="Drawing Tools">Drawing Tools</a><a href="#shop" data-nav="Fashion">Fashion</a><a href="#about">About Us</a><a href="#contact">Contact</a></nav>
+<main>
+<section class="hero"><div><small>WELCOME TO OUR STORE</small><h1>Find more of what you love.</h1><p>Explore fashion, drawing tools and everyday products in one convenient place. Add your favourites to the cart and order through WhatsApp.</p><a href="#shop">START SHOPPING</a></div><div class="emoji">🛍️</div></section>
+<div class="benefits"><div><b>🛒</b>Easy shopping</div><div><b>💬</b>WhatsApp ordering</div><div><b>🇬🇭</b>Based in Ghana</div></div>
+<section id="shop"><div class="sectionhead"><h2>Shop our products</h2><p>Choose a category or search for something you need.</p></div><div class="cats" id="cats"><button class="cat active" data-cat="All">All Products</button><button class="cat" data-cat="Dresses">Dresses</button><button class="cat" data-cat="Drawing Tools">Drawing Tools</button><button class="cat" data-cat="Fashion">Fashion</button><button class="cat" data-cat="Others">Others</button></div><div class="products" id="products"></div></section>
+<section class="about" id="about"><h2>About Kingsley Online Store</h2><p>Welcome to Kingsley Online Store! We provide quality products at affordable prices. Our goal is to make online shopping easy, convenient and affordable for everyone in Ghana.</p></section>
+<section class="contact" id="contact"><h2>Need help?</h2><p>Contact us directly on WhatsApp if you have a question about a product or an order.</p><a href="https://wa.me/233509265630" target="_blank" rel="noopener">Chat with us on WhatsApp</a></section>
+</main><footer><strong>Kingsley Online Store</strong><p>Quality products at affordable prices · Ghana</p><p>© 2026 Kingsley Online Store. All rights reserved.</p></footer>
+<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer" aria-label="Shopping cart"><div class="drawerhead"><h2>Your shopping cart</h2><button class="close" id="closeCart" aria-label="Close">×</button></div><div class="items" id="items"></div><div class="bottom"><div class="subtotal"><span>Known-price subtotal</span><span id="subtotal">GH₵0.00</span></div><p class="note">Items marked “Ask for price” will be confirmed on WhatsApp. Delivery fees, if any, will also be confirmed before payment.</p><button class="checkout" id="checkout" disabled>Checkout on WhatsApp</button></div></aside><div class="toast" id="toast"></div>
+<script>
+// Add more products here. Upload each image into the same GitHub folder as index.html.
+const products=[
+{id:1,name:'Bola Down',category:'Dresses',price:100,image:'IMG-20261204-WA0254.jpg'},
+{id:2,name:'Fashion Bola Down',category:'Fashion',price:120,image:'IMG-20261204-WA9430.jpg'},
+{id:3,name:'Artist Brush',category:'Drawing Tools',price:null,image:'d493737c29dcb480cffe927a6ec24645.png'}
+];
+const WHATSAPP_NUMBER='233509265630';const cart=new Map();let category='All',query='';const $=id=>document.getElementById(id);const money=n=>'GH₵'+Number(n).toFixed(2);
+function renderProducts(){const list=products.filter(p=>(category==='All'||p.category===category)&&(p.name+' '+p.category).toLowerCase().includes(query));$('products').innerHTML=list.length?list.map(p=>`<article class="product"><div class="photo"><img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=&quot;color:#778493;font-size:12px;padding:12px;text-align:center&quot;>Image not found.<br>Check the image file in GitHub.</div>'"></div><div class="info"><div class="kind">${p.category}</div><h3>${p.name}</h3><p class="price ${p.price===null?'ask':''}">${p.price===null?'Ask for price':money(p.price)}</p><button class="add" data-add="${p.id}">Add to Cart</button></div></article>`).join(''):'<div class="empty">No products found. Try another search or category.</div>';}
+function updateCount(){let n=[...cart.values()].reduce((a,b)=>a+b,0);$('count').textContent=n;$('checkout').disabled=!n;}
+function renderCart(){const rows=[...cart.entries()];$('items').innerHTML=rows.length?rows.map(([id,q])=>{let p=products.find(x=>x.id===id);return `<div class="item"><img src="${p.image}" alt=""><div><h3>${p.name}</h3><p>${p.price===null?'Price to be confirmed':money(p.price)}</p><div class="qty"><button data-minus="${id}">−</button><b>${q}</b><button data-plus="${id}">+</button></div><button class="remove" data-remove="${id}">Remove</button></div><b style="font-size:12px">${p.price===null?'Ask':money(p.price*q)}</b></div>`}).join(''):'<div class="emptycart">🛒<br><br>Your cart is empty.<br>Add products to start your order.</div>';let sum=rows.reduce((s,[id,q])=>s+(products.find(p=>p.id===id).price||0)*q,0);$('subtotal').textContent=money(sum);updateCount();}
+function openCart(){ $('drawer').classList.add('show');$('overlay').classList.add('show');renderCart();}function closeCart(){ $('drawer').classList.remove('show');$('overlay').classList.remove('show');}function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1700)}
+$('products').addEventListener('click',e=>{let b=e.target.closest('[data-add]');if(!b)return;let id=+b.dataset.add;cart.set(id,(cart.get(id)||0)+1);renderCart();toast('Added to your cart');});
+$('items').addEventListener('click',e=>{let p=e.target.closest('[data-plus]'),m=e.target.closest('[data-minus]'),r=e.target.closest('[data-remove]');if(p)cart.set(+p.dataset.plus,cart.get(+p.dataset.plus)+1);if(m){let id=+m.dataset.minus,n=cart.get(id)-1;n?cart.set(id,n):cart.delete(id)}if(r)cart.delete(+r.dataset.remove);renderCart();});
+$('cats').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));renderProducts();});document.querySelectorAll('[data-nav]').forEach(a=>a.addEventListener('click',()=>{category=a.dataset.nav;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat===category));renderProducts();}));
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();query=$('searchInput').value.trim().toLowerCase();renderProducts();$('shop').scrollIntoView({behavior:'smooth'});});$('openCart').addEventListener('click',openCart);$('closeCart').addEventListener('click',closeCart);$('overlay').addEventListener('click',closeCart);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
+$('checkout').addEventListener('click',()=>{if(!cart.size)return;let lines=['Hello Kingsley Online Store, I would like to place this order:'];let total=0;for(let [id,q] of cart){let p=products.find(x=>x.id===id);lines.push(`- ${p.name} x ${q} (${p.price===null?'price to be confirmed':money(p.price)+' each'})`);if(p.price!==null)total+=p.price*q;}lines.push('',`Known-price subtotal: ${money(total)}`,'Please confirm availability, final total and delivery details. Thank you!');window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');});
+renderProducts();renderCart();
+</script></body></html>
