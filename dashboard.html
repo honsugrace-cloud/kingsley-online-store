@@ -4,19 +4,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard</title>
+    <title>Admin Dashboard - Kingsley Online Store</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background: #f4f4f4;
             padding: 20px;
+            margin: 0;
+            color: #222;
         }
 
         .container {
-            max-width: 650px;
+            max-width: 850px;
             margin: auto;
             background: white;
             padding: 20px;
@@ -38,19 +44,33 @@
             border-radius: 5px;
         }
 
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
         .edit-btn {
             background: #1769aa;
         }
 
-        .delete-btn {
+        .delete-btn, .reject-btn {
             background: #c62828;
         }
 
-        .product {
+        .confirm-btn {
+            background: #16803c;
+        }
+
+        .refresh-btn {
+            background: #244766;
+        }
+
+        .product, .order {
             border: 1px solid #ddd;
-            padding: 12px;
+            padding: 14px;
             margin-top: 15px;
             border-radius: 8px;
+            overflow-wrap: anywhere;
         }
 
         .product img {
@@ -85,6 +105,97 @@
         #message {
             font-weight: bold;
         }
+
+        .orders-section {
+            margin-top: 30px;
+        }
+
+        .order h3 {
+            margin-top: 0;
+            color: #142b45;
+        }
+
+        .order-details {
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .order-items {
+            background: #f5f7f9;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            line-height: 1.7;
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .pending {
+            background: #fff0c2;
+            color: #855500;
+        }
+
+        .confirmed {
+            background: #d9f5df;
+            color: #176b2c;
+        }
+
+        .rejected {
+            background: #fbdada;
+            color: #a32020;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .order-actions button {
+            flex: 1;
+        }
+
+        .empty-message {
+            background: #f5f7f9;
+            padding: 20px;
+            border-radius: 7px;
+            color: #687585;
+            text-align: center;
+        }
+
+        .section-note {
+            color: #687585;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #ddd;
+            margin: 28px 0;
+        }
+
+        @media(max-width: 550px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 14px;
+            }
+
+            .order-actions {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
     </style>
 </head>
 
@@ -92,10 +203,34 @@
 
 <div class="container">
 
-    <h1>Admin Dashboard</h1>
+    <h1>Kingsley Online Store</h1>
+    <h2>Admin Dashboard</h2>
 
     <button onclick="logout()">Logout</button>
 
+    <!-- ORDER MANAGEMENT -->
+    <section class="orders-section">
+
+        <h2>Customer Orders</h2>
+
+        <p class="section-note">
+            Review customer orders here. Confirm an order to deduct
+            stock, or reject it without deducting stock.
+        </p>
+
+        <button class="refresh-btn" onclick="loadOrders()">
+            Refresh Orders
+        </button>
+
+        <div id="orders">
+            Loading orders...
+        </div>
+
+    </section>
+
+    <hr>
+
+    <!-- ADD PRODUCT -->
     <h2>Add New Product</h2>
 
     <input id="name" placeholder="Product name">
@@ -115,6 +250,7 @@
 
     <hr>
 
+    <!-- PRODUCT MANAGEMENT -->
     <h2>Your Products</h2>
 
     <div id="products"></div>
@@ -134,6 +270,8 @@
     );
 
     const BUCKET = 'Product-images';
+
+    let orderActionInProgress = false;
 
     async function checkLogin() {
         const { data, error } =
@@ -159,6 +297,7 @@
         window.location.href = 'admin.html';
     }
 
+    // STOCK STATUS
     function getStockStatus(stock) {
         if (stock <= 0) {
             return {
@@ -180,6 +319,7 @@
         };
     }
 
+    // ADD PRODUCT
     async function addProduct() {
         const message = document.getElementById('message');
 
@@ -261,8 +401,7 @@
             return;
         }
 
-        message.textContent =
-            'Product added successfully!';
+        message.textContent = 'Product added successfully!';
 
         document.getElementById('name').value = '';
         document.getElementById('category').value = '';
@@ -273,6 +412,7 @@
         loadProducts();
     }
 
+    // GET STORAGE IMAGE FILE NAME
     function getStorageFileName(imageUrl) {
         if (!imageUrl ||
             !imageUrl.includes('/storage/v1/object/public/')) {
@@ -296,6 +436,7 @@
         }
     }
 
+    // EDIT PRODUCT
     async function editProduct(product) {
         if (!(await checkLogin())) return;
 
@@ -398,6 +539,7 @@
         loadProducts();
     }
 
+    // DELETE PRODUCT
     async function deleteProduct(product) {
         if (!(await checkLogin())) return;
 
@@ -431,6 +573,7 @@
         loadProducts();
     }
 
+    // LOAD PRODUCTS
     async function loadProducts() {
         if (!(await checkLogin())) return;
 
@@ -569,6 +712,259 @@
         });
     }
 
+    // FORMAT ORDER DATE
+    function formatOrderDate(dateValue) {
+        if (!dateValue) return 'Date unavailable';
+
+        const date = new Date(dateValue);
+
+        if (Number.isNaN(date.getTime())) {
+            return 'Date unavailable';
+        }
+
+        return date.toLocaleString();
+    }
+
+    // LOAD CUSTOMER ORDERS
+    async function loadOrders() {
+        const container = document.getElementById('orders');
+
+        if (!(await checkLogin())) return;
+
+        container.textContent = 'Loading customer orders...';
+
+        const { data: orders, error } = await supabaseClient
+            .from('orders')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            console.error('Orders loading error:', error);
+            container.textContent =
+                'Could not load orders: ' + error.message;
+            return;
+        }
+
+        container.innerHTML = '';
+
+        if (!orders || orders.length === 0) {
+            container.innerHTML =
+                '<div class="empty-message">No customer orders yet.</div>';
+            return;
+        }
+
+        const orderIds = orders.map(order => order.id);
+
+        const { data: allItems, error: itemsError } =
+            await supabaseClient
+                .from('order_items')
+                .select('*')
+                .in('order_id', orderIds);
+
+        if (itemsError) {
+            console.error('Order items loading error:', itemsError);
+            container.textContent =
+                'Could not load order items: ' + itemsError.message;
+            return;
+        }
+
+        orders.forEach(order => {
+            const card = document.createElement('div');
+            card.className = 'order';
+
+            const heading = document.createElement('h3');
+            heading.textContent = 'Order #' + order.id;
+
+            const status = document.createElement('span');
+            status.className =
+                'order-status ' +
+                (order.status || 'pending').toLowerCase();
+
+            status.textContent = order.status || 'Unknown';
+
+            const details = document.createElement('div');
+            details.className = 'order-details';
+
+            const customer = document.createElement('p');
+            customer.textContent =
+                'Customer: ' + (order.customer_name || 'Not provided');
+
+            const phone = document.createElement('p');
+            phone.textContent =
+                'Phone: ' + (order.customer_phone || 'Not provided');
+
+            const date = document.createElement('p');
+            date.textContent =
+                'Date: ' + formatOrderDate(order.created_at);
+
+            const total = document.createElement('p');
+            total.textContent =
+                'Known-price total: GH₵' +
+                Number(order.total || 0).toFixed(2);
+
+            details.append(customer, phone, date, total);
+
+            const itemsBox = document.createElement('div');
+            itemsBox.className = 'order-items';
+
+            const itemsHeading = document.createElement('strong');
+            itemsHeading.textContent = 'Products ordered:';
+            itemsBox.appendChild(itemsHeading);
+
+            const orderItems = (allItems || []).filter(
+                item => Number(item.order_id) === Number(order.id)
+            );
+
+            if (orderItems.length === 0) {
+                const noItems = document.createElement('p');
+                noItems.textContent = 'No product details found.';
+                itemsBox.appendChild(noItems);
+            } else {
+                orderItems.forEach(item => {
+                    const line = document.createElement('p');
+
+                    const priceText = item.unit_price === null
+                        ? 'Price to be confirmed'
+                        : 'GH₵' + Number(item.unit_price).toFixed(2) + ' each';
+
+                    line.textContent =
+                        item.product_name + ' × ' + item.quantity +
+                        ' — ' + priceText;
+
+                    itemsBox.appendChild(line);
+                });
+            }
+
+            card.append(heading, status, details, itemsBox);
+
+            // Only pending orders can be confirmed or rejected.
+            if (order.status === 'pending') {
+                const actions = document.createElement('div');
+                actions.className = 'order-actions';
+
+                const confirmButton =
+                    document.createElement('button');
+
+                confirmButton.className = 'confirm-btn';
+                confirmButton.textContent = 'Confirm Order';
+
+                confirmButton.onclick = () =>
+                    confirmOrder(order.id, confirmButton);
+
+                const rejectButton =
+                    document.createElement('button');
+
+                rejectButton.className = 'reject-btn';
+                rejectButton.textContent = 'Reject Order';
+
+                rejectButton.onclick = () =>
+                    rejectOrder(order.id, rejectButton);
+
+                actions.append(confirmButton, rejectButton);
+                card.appendChild(actions);
+            }
+
+            container.appendChild(card);
+        });
+    }
+
+    // CONFIRM ORDER: SUPABASE FUNCTION DEDUCTS STOCK.
+    async function confirmOrder(orderId, button) {
+        if (orderActionInProgress) return;
+
+        const approved = confirm(
+            'Confirm order #' + orderId +
+            '?\n\nThis will deduct the ordered quantities from product stock.'
+        );
+
+        if (!approved) return;
+
+        if (!(await checkLogin())) return;
+
+        orderActionInProgress = true;
+        button.disabled = true;
+        button.textContent = 'Confirming...';
+
+        try {
+            const { error } = await supabaseClient.rpc(
+                'confirm_customer_order',
+                {
+                    p_order_id: orderId
+                }
+            );
+
+            if (error) {
+                console.error('Confirm order error:', error);
+                alert('Could not confirm this order: ' + error.message);
+                return;
+            }
+
+            alert(
+                'Order #' + orderId +
+                ' confirmed successfully. Product stock has been updated.'
+            );
+
+            await loadProducts();
+            await loadOrders();
+
+        } catch (err) {
+            console.error(err);
+            alert('Something went wrong while confirming the order.');
+        } finally {
+            orderActionInProgress = false;
+            button.disabled = false;
+            button.textContent = 'Confirm Order';
+        }
+    }
+
+    // REJECT ORDER: DOES NOT DEDUCT STOCK.
+    async function rejectOrder(orderId, button) {
+        if (orderActionInProgress) return;
+
+        const approved = confirm(
+            'Are you sure you want to reject order #' + orderId + '?'
+        );
+
+        if (!approved) return;
+
+        if (!(await checkLogin())) return;
+
+        orderActionInProgress = true;
+        button.disabled = true;
+        button.textContent = 'Rejecting...';
+
+        try {
+            const { error } = await supabaseClient.rpc(
+                'reject_customer_order',
+                {
+                    p_order_id: orderId
+                }
+            );
+
+            if (error) {
+                console.error('Reject order error:', error);
+                alert('Could not reject this order: ' + error.message);
+                return;
+            }
+
+            alert(
+                'Order #' + orderId +
+                ' has been rejected. No stock was deducted.'
+            );
+
+            await loadOrders();
+
+        } catch (err) {
+            console.error(err);
+            alert('Something went wrong while rejecting the order.');
+        } finally {
+            orderActionInProgress = false;
+            button.disabled = false;
+            button.textContent = 'Reject Order';
+        }
+    }
+
+    // SIGN-OUT REDIRECT
     supabaseClient.auth.onAuthStateChange(
         (event, session) => {
             if (event === 'SIGNED_OUT') {
@@ -577,7 +973,15 @@
         }
     );
 
-    loadProducts();
+    // START DASHBOARD
+    async function startDashboard() {
+        if (!(await checkLogin())) return;
+
+        await loadOrders();
+        await loadProducts();
+    }
+
+    startDashboard();
 </script>
 
 </body>
