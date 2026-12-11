@@ -66,6 +66,22 @@
             margin-top: 10px;
         }
 
+        .stock-status {
+            font-weight: bold;
+        }
+
+        .low-stock {
+            color: #d97706;
+        }
+
+        .out-stock {
+            color: #c62828;
+        }
+
+        .available-stock {
+            color: #16803c;
+        }
+
         #message {
             font-weight: bold;
         }
@@ -86,7 +102,10 @@
 
     <input id="category" placeholder="Category">
 
-    <input id="price" type="number" placeholder="Price">
+    <input id="price" type="number" min="0" placeholder="Price">
+
+    <input id="stock" type="number" min="0" step="1"
+        placeholder="Stock quantity">
 
     <input id="image" type="file" accept="image/*">
 
@@ -140,6 +159,27 @@
         window.location.href = 'admin.html';
     }
 
+    function getStockStatus(stock) {
+        if (stock <= 0) {
+            return {
+                text: 'OUT OF STOCK',
+                className: 'out-stock'
+            };
+        }
+
+        if (stock <= 5) {
+            return {
+                text: 'LOW STOCK',
+                className: 'low-stock'
+            };
+        }
+
+        return {
+            text: 'IN STOCK',
+            className: 'available-stock'
+        };
+    }
+
     async function addProduct() {
         const message = document.getElementById('message');
 
@@ -154,12 +194,28 @@
         const price =
             document.getElementById('price').value;
 
+        const stockValue =
+            document.getElementById('stock').value;
+
         const file =
             document.getElementById('image').files[0];
 
-        if (!name || !category || !file) {
+        const stock = Number(stockValue);
+
+        if (!name || !category || !file || stockValue === '') {
             message.textContent =
-                'Enter product details and choose an image.';
+                'Enter all product details, stock quantity and image.';
+            return;
+        }
+
+        if (!Number.isInteger(stock) || stock < 0) {
+            message.textContent =
+                'Stock must be a whole number of zero or more.';
+            return;
+        }
+
+        if (price !== '' && Number(price) < 0) {
+            message.textContent = 'Price cannot be negative.';
             return;
         }
 
@@ -191,7 +247,8 @@
                     name: name,
                     category: category,
                     price: price === '' ? null : Number(price),
-                    image: imageData.publicUrl
+                    image: imageData.publicUrl,
+                    stock: stock
                 }]);
 
         if (error) {
@@ -210,6 +267,7 @@
         document.getElementById('name').value = '';
         document.getElementById('category').value = '';
         document.getElementById('price').value = '';
+        document.getElementById('stock').value = '';
         document.getElementById('image').value = '';
 
         loadProducts();
@@ -253,12 +311,28 @@
             'edit-price-' + product.id
         ).value;
 
+        const stockValue = document.getElementById(
+            'edit-stock-' + product.id
+        ).value;
+
         const file = document.getElementById(
             'edit-image-' + product.id
         ).files[0];
 
-        if (!name || !category) {
-            alert('Enter the product name and category.');
+        const stock = Number(stockValue);
+
+        if (!name || !category || stockValue === '') {
+            alert('Enter the product name, category and stock quantity.');
+            return;
+        }
+
+        if (!Number.isInteger(stock) || stock < 0) {
+            alert('Stock must be a whole number of zero or more.');
+            return;
+        }
+
+        if (price !== '' && Number(price) < 0) {
+            alert('Price cannot be negative.');
             return;
         }
 
@@ -292,7 +366,8 @@
                 name: name,
                 category: category,
                 price: price === '' ? null : Number(price),
-                image: imageUrl
+                image: imageUrl,
+                stock: stock
             })
             .eq('id', product.id);
 
@@ -393,6 +468,16 @@
                     ? 'Price not set'
                     : 'GH₵' + product.price);
 
+            const stock = Number(product.stock ?? 0);
+            const status = getStockStatus(stock);
+
+            const stockInfo = document.createElement('p');
+            stockInfo.textContent =
+                'Stock quantity: ' + stock + ' — ' + status.text;
+
+            stockInfo.className =
+                'stock-status ' + status.className;
+
             const editButton =
                 document.createElement('button');
 
@@ -426,8 +511,17 @@
             const priceInput = document.createElement('input');
             priceInput.id = 'edit-price-' + product.id;
             priceInput.type = 'number';
+            priceInput.min = '0';
             priceInput.value = product.price ?? '';
             priceInput.placeholder = 'Price';
+
+            const stockInput = document.createElement('input');
+            stockInput.id = 'edit-stock-' + product.id;
+            stockInput.type = 'number';
+            stockInput.min = '0';
+            stockInput.step = '1';
+            stockInput.value = stock;
+            stockInput.placeholder = 'Stock quantity';
 
             const imageInput = document.createElement('input');
             imageInput.id = 'edit-image-' + product.id;
@@ -456,6 +550,7 @@
                 nameInput,
                 categoryInput,
                 priceInput,
+                stockInput,
                 imageInput,
                 saveButton
             );
@@ -464,6 +559,7 @@
                 img,
                 title,
                 details,
+                stockInfo,
                 editButton,
                 deleteButton,
                 form
