@@ -9,9 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             font-family: Arial, sans-serif;
@@ -33,7 +31,6 @@
             width: 100%;
             padding: 12px;
             margin: 8px 0;
-            box-sizing: border-box;
         }
 
         button {
@@ -49,21 +46,10 @@
             cursor: not-allowed;
         }
 
-        .edit-btn {
-            background: #1769aa;
-        }
-
-        .delete-btn, .reject-btn {
-            background: #c62828;
-        }
-
-        .confirm-btn {
-            background: #16803c;
-        }
-
-        .refresh-btn {
-            background: #244766;
-        }
+        .edit-btn { background: #1769aa; }
+        .delete-btn, .reject-btn { background: #c62828; }
+        .confirm-btn { background: #16803c; }
+        .refresh-btn { background: #244766; }
 
         .product, .order {
             border: 1px solid #ddd;
@@ -86,29 +72,14 @@
             margin-top: 10px;
         }
 
-        .stock-status {
-            font-weight: bold;
-        }
+        .stock-status { font-weight: bold; }
+        .low-stock { color: #d97706; }
+        .out-stock { color: #c62828; }
+        .available-stock { color: #16803c; }
 
-        .low-stock {
-            color: #d97706;
-        }
+        #message { font-weight: bold; }
 
-        .out-stock {
-            color: #c62828;
-        }
-
-        .available-stock {
-            color: #16803c;
-        }
-
-        #message {
-            font-weight: bold;
-        }
-
-        .orders-section {
-            margin-top: 30px;
-        }
+        .orders-section { margin-top: 30px; }
 
         .order h3 {
             margin-top: 0;
@@ -137,20 +108,9 @@
             text-transform: uppercase;
         }
 
-        .pending {
-            background: #fff0c2;
-            color: #855500;
-        }
-
-        .confirmed {
-            background: #d9f5df;
-            color: #176b2c;
-        }
-
-        .rejected {
-            background: #fbdada;
-            color: #a32020;
-        }
+        .pending { background: #fff0c2; color: #855500; }
+        .confirmed { background: #d9f5df; color: #176b2c; }
+        .rejected { background: #fbdada; color: #a32020; }
 
         .order-actions {
             display: flex;
@@ -158,9 +118,7 @@
             margin-top: 12px;
         }
 
-        .order-actions button {
-            flex: 1;
-        }
+        .order-actions button { flex: 1; }
 
         .empty-message {
             background: #f5f7f9;
@@ -183,14 +141,8 @@
         }
 
         @media(max-width: 550px) {
-            body {
-                padding: 10px;
-            }
-
-            .container {
-                padding: 14px;
-            }
-
+            body { padding: 10px; }
+            .container { padding: 14px; }
             .order-actions {
                 flex-direction: column;
                 gap: 0;
@@ -208,9 +160,7 @@
 
     <button onclick="logout()">Logout</button>
 
-    <!-- ORDER MANAGEMENT -->
     <section class="orders-section">
-
         <h2>Customer Orders</h2>
 
         <p class="section-note">
@@ -222,26 +172,18 @@
             Refresh Orders
         </button>
 
-        <div id="orders">
-            Loading orders...
-        </div>
-
+        <div id="orders">Loading orders...</div>
     </section>
 
     <hr>
 
-    <!-- ADD PRODUCT -->
     <h2>Add New Product</h2>
 
     <input id="name" placeholder="Product name">
-
     <input id="category" placeholder="Category">
-
     <input id="price" type="number" min="0" placeholder="Price">
-
     <input id="stock" type="number" min="0" step="1"
         placeholder="Stock quantity">
-
     <input id="image" type="file" accept="image/*">
 
     <button onclick="addProduct()">Add Product</button>
@@ -250,9 +192,7 @@
 
     <hr>
 
-    <!-- PRODUCT MANAGEMENT -->
     <h2>Your Products</h2>
-
     <div id="products"></div>
 
 </div>
@@ -297,26 +237,16 @@
         window.location.href = 'admin.html';
     }
 
-    // STOCK STATUS
     function getStockStatus(stock) {
         if (stock <= 0) {
-            return {
-                text: 'OUT OF STOCK',
-                className: 'out-stock'
-            };
+            return { text: 'OUT OF STOCK', className: 'out-stock' };
         }
 
         if (stock <= 5) {
-            return {
-                text: 'LOW STOCK',
-                className: 'low-stock'
-            };
+            return { text: 'LOW STOCK', className: 'low-stock' };
         }
 
-        return {
-            text: 'IN STOCK',
-            className: 'available-stock'
-        };
+        return { text: 'IN STOCK', className: 'available-stock' };
     }
 
     // ADD PRODUCT
@@ -325,20 +255,11 @@
 
         if (!(await checkLogin())) return;
 
-        const name =
-            document.getElementById('name').value.trim();
-
-        const category =
-            document.getElementById('category').value.trim();
-
-        const price =
-            document.getElementById('price').value;
-
-        const stockValue =
-            document.getElementById('stock').value;
-
-        const file =
-            document.getElementById('image').files[0];
+        const name = document.getElementById('name').value.trim();
+        const category = document.getElementById('category').value.trim();
+        const price = document.getElementById('price').value;
+        const stockValue = document.getElementById('stock').value;
+        const file = document.getElementById('image').files[0];
 
         const stock = Number(stockValue);
 
@@ -362,34 +283,30 @@
         message.textContent = 'Uploading product...';
 
         const extension = file.name.split('.').pop();
-        const fileName =
-            crypto.randomUUID() + '.' + extension;
+        const fileName = crypto.randomUUID() + '.' + extension;
 
-        const { error: uploadError } =
-            await supabaseClient.storage
-                .from(BUCKET)
-                .upload(fileName, file);
+        const { error: uploadError } = await supabaseClient.storage
+            .from(BUCKET)
+            .upload(fileName, file);
 
         if (uploadError) {
             message.textContent = uploadError.message;
             return;
         }
 
-        const { data: imageData } =
-            supabaseClient.storage
-                .from(BUCKET)
-                .getPublicUrl(fileName);
+        const { data: imageData } = supabaseClient.storage
+            .from(BUCKET)
+            .getPublicUrl(fileName);
 
-        const { error } =
-            await supabaseClient
-                .from('products')
-                .insert([{
-                    name: name,
-                    category: category,
-                    price: price === '' ? null : Number(price),
-                    image: imageData.publicUrl,
-                    stock: stock
-                }]);
+        const { error } = await supabaseClient
+            .from('products')
+            .insert([{
+                name: name,
+                category: category,
+                price: price === '' ? null : Number(price),
+                image: imageData.publicUrl,
+                stock: stock
+            }]);
 
         if (error) {
             message.textContent = error.message;
@@ -409,7 +326,7 @@
         document.getElementById('stock').value = '';
         document.getElementById('image').value = '';
 
-        loadProducts();
+        await loadProducts();
     }
 
     // GET STORAGE IMAGE FILE NAME
@@ -482,14 +399,11 @@
 
         if (file) {
             const extension = file.name.split('.').pop();
+            newFileName = crypto.randomUUID() + '.' + extension;
 
-            newFileName =
-                crypto.randomUUID() + '.' + extension;
-
-            const { error: uploadError } =
-                await supabaseClient.storage
-                    .from(BUCKET)
-                    .upload(newFileName, file);
+            const { error: uploadError } = await supabaseClient.storage
+                .from(BUCKET)
+                .upload(newFileName, file);
 
             if (uploadError) {
                 alert(uploadError.message);
@@ -525,8 +439,7 @@
         }
 
         if (newFileName) {
-            const oldFileName =
-                getStorageFileName(product.image);
+            const oldFileName = getStorageFileName(product.image);
 
             if (oldFileName) {
                 await supabaseClient.storage
@@ -536,7 +449,7 @@
         }
 
         alert('Product updated successfully!');
-        loadProducts();
+        await loadProducts();
     }
 
     // DELETE PRODUCT
@@ -544,8 +457,7 @@
         if (!(await checkLogin())) return;
 
         const confirmed = confirm(
-            'Are you sure you want to delete ' +
-            product.name + '?'
+            'Are you sure you want to delete ' + product.name + '?'
         );
 
         if (!confirmed) return;
@@ -560,8 +472,7 @@
             return;
         }
 
-        const fileName =
-            getStorageFileName(product.image);
+        const fileName = getStorageFileName(product.image);
 
         if (fileName) {
             await supabaseClient.storage
@@ -570,7 +481,7 @@
         }
 
         alert('Product deleted successfully!');
-        loadProducts();
+        await loadProducts();
     }
 
     // LOAD PRODUCTS
@@ -582,8 +493,7 @@
             .select('*')
             .order('id', { ascending: true });
 
-        const container =
-            document.getElementById('products');
+        const container = document.getElementById('products');
 
         if (error) {
             container.textContent = error.message;
@@ -604,7 +514,6 @@
             title.textContent = product.name;
 
             const details = document.createElement('p');
-
             details.textContent =
                 product.category + ' | ' +
                 (product.price === null
@@ -621,15 +530,11 @@
             stockInfo.className =
                 'stock-status ' + status.className;
 
-            const editButton =
-                document.createElement('button');
-
+            const editButton = document.createElement('button');
             editButton.textContent = 'Edit Product';
             editButton.className = 'edit-btn';
 
-            const deleteButton =
-                document.createElement('button');
-
+            const deleteButton = document.createElement('button');
             deleteButton.textContent = 'Delete Product';
             deleteButton.className = 'delete-btn';
 
@@ -642,12 +547,8 @@
             nameInput.value = product.name;
             nameInput.placeholder = 'Product name';
 
-            const categoryInput =
-                document.createElement('input');
-
-            categoryInput.id =
-                'edit-category-' + product.id;
-
+            const categoryInput = document.createElement('input');
+            categoryInput.id = 'edit-category-' + product.id;
             categoryInput.value = product.category;
             categoryInput.placeholder = 'Category';
 
@@ -671,23 +572,17 @@
             imageInput.type = 'file';
             imageInput.accept = 'image/*';
 
-            const saveButton =
-                document.createElement('button');
-
+            const saveButton = document.createElement('button');
             saveButton.textContent = 'Save Changes';
             saveButton.className = 'edit-btn';
-
             saveButton.onclick = () => editProduct(product);
 
             editButton.onclick = () => {
                 form.style.display =
-                    form.style.display === 'block'
-                        ? 'none'
-                        : 'block';
+                    form.style.display === 'block' ? 'none' : 'block';
             };
 
-            deleteButton.onclick = () =>
-                deleteProduct(product);
+            deleteButton.onclick = () => deleteProduct(product);
 
             form.append(
                 nameInput,
@@ -725,13 +620,23 @@
         return date.toLocaleString();
     }
 
-    // LOAD CUSTOMER ORDERS
+    // LOAD CUSTOMER ORDERS WITH DIAGNOSTIC MESSAGES
     async function loadOrders() {
         const container = document.getElementById('orders');
 
-        if (!(await checkLogin())) return;
+        container.textContent = 'Checking admin login...';
 
-        container.textContent = 'Loading customer orders...';
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || !userData.user) {
+            container.textContent =
+                'Login problem: ' +
+                (userError?.message || 'No logged-in user.');
+            return;
+        }
+
+        container.textContent = 'Checking customer orders...';
 
         const { data: orders, error } = await supabaseClient
             .from('orders')
@@ -740,16 +645,22 @@
 
         if (error) {
             console.error('Orders loading error:', error);
+
             container.textContent =
-                'Could not load orders: ' + error.message;
+                'ORDERS DATABASE ERROR: ' + error.message;
             return;
         }
 
-        container.innerHTML = '';
-
         if (!orders || orders.length === 0) {
-            container.innerHTML =
-                '<div class="empty-message">No customer orders yet.</div>';
+            container.innerHTML = '';
+
+            const empty = document.createElement('div');
+            empty.className = 'empty-message';
+            empty.textContent =
+                'No orders are visible to this admin account. ' +
+                'Logged-in user ID: ' + userData.user.id;
+
+            container.appendChild(empty);
             return;
         }
 
@@ -763,10 +674,17 @@
 
         if (itemsError) {
             console.error('Order items loading error:', itemsError);
+
             container.textContent =
-                'Could not load order items: ' + itemsError.message;
+                'ORDER ITEMS DATABASE ERROR: ' + itemsError.message;
             return;
         }
+
+        container.innerHTML = '';
+
+        const count = document.createElement('h3');
+        count.textContent = 'Orders found: ' + orders.length;
+        container.appendChild(count);
 
         orders.forEach(order => {
             const card = document.createElement('div');
@@ -777,9 +695,7 @@
 
             const status = document.createElement('span');
             status.className =
-                'order-status ' +
-                (order.status || 'pending').toLowerCase();
-
+                'order-status ' + (order.status || 'pending').toLowerCase();
             status.textContent = order.status || 'Unknown';
 
             const details = document.createElement('div');
@@ -825,7 +741,8 @@
 
                     const priceText = item.unit_price === null
                         ? 'Price to be confirmed'
-                        : 'GH₵' + Number(item.unit_price).toFixed(2) + ' each';
+                        : 'GH₵' +
+                          Number(item.unit_price).toFixed(2) + ' each';
 
                     line.textContent =
                         item.product_name + ' × ' + item.quantity +
@@ -837,26 +754,19 @@
 
             card.append(heading, status, details, itemsBox);
 
-            // Only pending orders can be confirmed or rejected.
             if (order.status === 'pending') {
                 const actions = document.createElement('div');
                 actions.className = 'order-actions';
 
-                const confirmButton =
-                    document.createElement('button');
-
+                const confirmButton = document.createElement('button');
                 confirmButton.className = 'confirm-btn';
                 confirmButton.textContent = 'Confirm Order';
-
                 confirmButton.onclick = () =>
                     confirmOrder(order.id, confirmButton);
 
-                const rejectButton =
-                    document.createElement('button');
-
+                const rejectButton = document.createElement('button');
                 rejectButton.className = 'reject-btn';
                 rejectButton.textContent = 'Reject Order';
-
                 rejectButton.onclick = () =>
                     rejectOrder(order.id, rejectButton);
 
@@ -868,7 +778,7 @@
         });
     }
 
-    // CONFIRM ORDER: SUPABASE FUNCTION DEDUCTS STOCK.
+    // CONFIRM ORDER
     async function confirmOrder(orderId, button) {
         if (orderActionInProgress) return;
 
@@ -878,7 +788,6 @@
         );
 
         if (!approved) return;
-
         if (!(await checkLogin())) return;
 
         orderActionInProgress = true;
@@ -888,9 +797,7 @@
         try {
             const { error } = await supabaseClient.rpc(
                 'confirm_customer_order',
-                {
-                    p_order_id: orderId
-                }
+                { p_order_id: orderId }
             );
 
             if (error) {
@@ -912,12 +819,10 @@
             alert('Something went wrong while confirming the order.');
         } finally {
             orderActionInProgress = false;
-            button.disabled = false;
-            button.textContent = 'Confirm Order';
         }
     }
 
-    // REJECT ORDER: DOES NOT DEDUCT STOCK.
+    // REJECT ORDER
     async function rejectOrder(orderId, button) {
         if (orderActionInProgress) return;
 
@@ -926,7 +831,6 @@
         );
 
         if (!approved) return;
-
         if (!(await checkLogin())) return;
 
         orderActionInProgress = true;
@@ -936,9 +840,7 @@
         try {
             const { error } = await supabaseClient.rpc(
                 'reject_customer_order',
-                {
-                    p_order_id: orderId
-                }
+                { p_order_id: orderId }
             );
 
             if (error) {
@@ -959,19 +861,15 @@
             alert('Something went wrong while rejecting the order.');
         } finally {
             orderActionInProgress = false;
-            button.disabled = false;
-            button.textContent = 'Reject Order';
         }
     }
 
     // SIGN-OUT REDIRECT
-    supabaseClient.auth.onAuthStateChange(
-        (event, session) => {
-            if (event === 'SIGNED_OUT') {
-                window.location.href = 'admin.html';
-            }
+    supabaseClient.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT') {
+            window.location.href = 'admin.html';
         }
-    );
+    });
 
     // START DASHBOARD
     async function startDashboard() {
