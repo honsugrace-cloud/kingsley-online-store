@@ -16,7 +16,7 @@
         }
 
         .container {
-            max-width: 600px;
+            max-width: 650px;
             margin: auto;
             background: white;
             padding: 20px;
@@ -35,18 +35,39 @@
             color: white;
             border: none;
             cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .edit-btn {
+            background: #1769aa;
+        }
+
+        .delete-btn {
+            background: #c62828;
         }
 
         .product {
             border: 1px solid #ddd;
             padding: 12px;
-            margin-top: 12px;
+            margin-top: 15px;
+            border-radius: 8px;
         }
 
         .product img {
-            width: 100px;
-            height: 100px;
+            width: 120px;
+            height: 120px;
             object-fit: cover;
+        }
+
+        .edit-form {
+            display: none;
+            background: #f1f1f1;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        #message {
+            font-weight: bold;
         }
     </style>
 </head>
@@ -54,7 +75,10 @@
 <body>
 
 <div class="container">
+
     <h1>Admin Dashboard</h1>
+
+    <button onclick="logout()">Logout</button>
 
     <h2>Add New Product</h2>
 
@@ -75,11 +99,15 @@
     <h2>Your Products</h2>
 
     <div id="products"></div>
+
 </div>
 
 <script>
-    const SUPABASE_URL = 'https://jmqyokqgrosjeyazhddc.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_VyCyS-21P_7SROuIbu51Yw_2CoVbrYk';
+    const SUPABASE_URL =
+        'https://jmqyokqgrosjeyazhddc.supabase.co';
+
+    const SUPABASE_KEY =
+        'sb_publishable_VyCyS-21P_7SROuIbu51Yw_2CoVbrYk';
 
     const supabaseClient = window.supabase.createClient(
         SUPABASE_URL,
@@ -89,9 +117,10 @@
     const BUCKET = 'Product-images';
 
     async function checkLogin() {
-        const { data } = await supabaseClient.auth.getUser();
+        const { data, error } =
+            await supabaseClient.auth.getUser();
 
-        if (!data.user) {
+        if (error || !data.user) {
             window.location.href = 'admin.html';
             return false;
         }
@@ -99,63 +128,231 @@
         return true;
     }
 
+    async function logout() {
+        const { error } =
+            await supabaseClient.auth.signOut();
+
+        if (error) {
+            alert(error.message);
+            return;
+        }
+
+        window.location.href = 'admin.html';
+    }
+
     async function addProduct() {
         const message = document.getElementById('message');
 
         if (!(await checkLogin())) return;
 
-        const name = document.getElementById('name').value.trim();
-        const category = document.getElementById('category').value.trim();
-        const price = document.getElementById('price').value;
-        const file = document.getElementById('image').files[0];
+        const name =
+            document.getElementById('name').value.trim();
+
+        const category =
+            document.getElementById('category').value.trim();
+
+        const price =
+            document.getElementById('price').value;
+
+        const file =
+            document.getElementById('image').files[0];
 
         if (!name || !category || !file) {
-            message.textContent = 'Enter product details and choose an image.';
+            message.textContent =
+                'Enter product details and choose an image.';
             return;
         }
 
         message.textContent = 'Uploading product...';
 
         const extension = file.name.split('.').pop();
-        const fileName = crypto.randomUUID() + '.' + extension;
+        const fileName =
+            crypto.randomUUID() + '.' + extension;
 
-        const { error: uploadError } = await supabaseClient
-            .storage
-            .from(BUCKET)
-            .upload(fileName, file);
+        const { error: uploadError } =
+            await supabaseClient.storage
+                .from(BUCKET)
+                .upload(fileName, file);
 
         if (uploadError) {
             message.textContent = uploadError.message;
             return;
         }
 
-        const { data: imageData } = supabaseClient
-            .storage
-            .from(BUCKET)
-            .getPublicUrl(fileName);
+        const { data: imageData } =
+            supabaseClient.storage
+                .from(BUCKET)
+                .getPublicUrl(fileName);
 
-        const { error } = await supabaseClient
-            .from('products')
-            .insert([{
-                name: name,
-                category: category,
-                price: price === '' ? null : Number(price),
-                image: imageData.publicUrl
-            }]);
+        const { error } =
+            await supabaseClient
+                .from('products')
+                .insert([{
+                    name: name,
+                    category: category,
+                    price: price === '' ? null : Number(price),
+                    image: imageData.publicUrl
+                }]);
 
         if (error) {
             message.textContent = error.message;
-            await supabaseClient.storage.from(BUCKET).remove([fileName]);
+
+            await supabaseClient.storage
+                .from(BUCKET)
+                .remove([fileName]);
+
             return;
         }
 
-        message.textContent = 'Product added successfully!';
+        message.textContent =
+            'Product added successfully!';
 
         document.getElementById('name').value = '';
         document.getElementById('category').value = '';
         document.getElementById('price').value = '';
         document.getElementById('image').value = '';
 
+        loadProducts();
+    }
+
+    function getStorageFileName(imageUrl) {
+        if (!imageUrl ||
+            !imageUrl.includes('/storage/v1/object/public/')) {
+            return null;
+        }
+
+        try {
+            const url = new URL(imageUrl);
+            const marker =
+                '/storage/v1/object/public/' + BUCKET + '/';
+
+            const position = url.pathname.indexOf(marker);
+
+            if (position === -1) return null;
+
+            return decodeURIComponent(
+                url.pathname.substring(position + marker.length)
+            );
+        } catch {
+            return null;
+        }
+    }
+
+    async function editProduct(product) {
+        if (!(await checkLogin())) return;
+
+        const name = document.getElementById(
+            'edit-name-' + product.id
+        ).value.trim();
+
+        const category = document.getElementById(
+            'edit-category-' + product.id
+        ).value.trim();
+
+        const price = document.getElementById(
+            'edit-price-' + product.id
+        ).value;
+
+        const file = document.getElementById(
+            'edit-image-' + product.id
+        ).files[0];
+
+        if (!name || !category) {
+            alert('Enter the product name and category.');
+            return;
+        }
+
+        let imageUrl = product.image;
+        let newFileName = null;
+
+        if (file) {
+            const extension = file.name.split('.').pop();
+
+            newFileName =
+                crypto.randomUUID() + '.' + extension;
+
+            const { error: uploadError } =
+                await supabaseClient.storage
+                    .from(BUCKET)
+                    .upload(newFileName, file);
+
+            if (uploadError) {
+                alert(uploadError.message);
+                return;
+            }
+
+            imageUrl = supabaseClient.storage
+                .from(BUCKET)
+                .getPublicUrl(newFileName).data.publicUrl;
+        }
+
+        const { error } = await supabaseClient
+            .from('products')
+            .update({
+                name: name,
+                category: category,
+                price: price === '' ? null : Number(price),
+                image: imageUrl
+            })
+            .eq('id', product.id);
+
+        if (error) {
+            alert(error.message);
+
+            if (newFileName) {
+                await supabaseClient.storage
+                    .from(BUCKET)
+                    .remove([newFileName]);
+            }
+
+            return;
+        }
+
+        if (newFileName) {
+            const oldFileName =
+                getStorageFileName(product.image);
+
+            if (oldFileName) {
+                await supabaseClient.storage
+                    .from(BUCKET)
+                    .remove([oldFileName]);
+            }
+        }
+
+        alert('Product updated successfully!');
+        loadProducts();
+    }
+
+    async function deleteProduct(product) {
+        if (!(await checkLogin())) return;
+
+        const confirmed = confirm(
+            'Are you sure you want to delete ' +
+            product.name + '?'
+        );
+
+        if (!confirmed) return;
+
+        const { error } = await supabaseClient
+            .from('products')
+            .delete()
+            .eq('id', product.id);
+
+        if (error) {
+            alert(error.message);
+            return;
+        }
+
+        const fileName =
+            getStorageFileName(product.image);
+
+        if (fileName) {
+            await supabaseClient.storage
+                .from(BUCKET)
+                .remove([fileName]);
+        }
+
+        alert('Product deleted successfully!');
         loadProducts();
     }
 
@@ -167,7 +364,8 @@
             .select('*')
             .order('id', { ascending: true });
 
-        const container = document.getElementById('products');
+        const container =
+            document.getElementById('products');
 
         if (error) {
             container.textContent = error.message;
@@ -188,20 +386,100 @@
             title.textContent = product.name;
 
             const details = document.createElement('p');
+
             details.textContent =
                 product.category + ' | ' +
-                (product.price === null ? 'Price not set' : product.price);
+                (product.price === null
+                    ? 'Price not set'
+                    : 'GH₵' + product.price);
 
-            item.append(img, title, details);
+            const editButton =
+                document.createElement('button');
+
+            editButton.textContent = 'Edit Product';
+            editButton.className = 'edit-btn';
+
+            const deleteButton =
+                document.createElement('button');
+
+            deleteButton.textContent = 'Delete Product';
+            deleteButton.className = 'delete-btn';
+
+            const form = document.createElement('div');
+            form.className = 'edit-form';
+            form.id = 'edit-form-' + product.id;
+
+            const nameInput = document.createElement('input');
+            nameInput.id = 'edit-name-' + product.id;
+            nameInput.value = product.name;
+            nameInput.placeholder = 'Product name';
+
+            const categoryInput =
+                document.createElement('input');
+
+            categoryInput.id =
+                'edit-category-' + product.id;
+
+            categoryInput.value = product.category;
+            categoryInput.placeholder = 'Category';
+
+            const priceInput = document.createElement('input');
+            priceInput.id = 'edit-price-' + product.id;
+            priceInput.type = 'number';
+            priceInput.value = product.price ?? '';
+            priceInput.placeholder = 'Price';
+
+            const imageInput = document.createElement('input');
+            imageInput.id = 'edit-image-' + product.id;
+            imageInput.type = 'file';
+            imageInput.accept = 'image/*';
+
+            const saveButton =
+                document.createElement('button');
+
+            saveButton.textContent = 'Save Changes';
+            saveButton.className = 'edit-btn';
+
+            saveButton.onclick = () => editProduct(product);
+
+            editButton.onclick = () => {
+                form.style.display =
+                    form.style.display === 'block'
+                        ? 'none'
+                        : 'block';
+            };
+
+            deleteButton.onclick = () =>
+                deleteProduct(product);
+
+            form.append(
+                nameInput,
+                categoryInput,
+                priceInput,
+                imageInput,
+                saveButton
+            );
+
+            item.append(
+                img,
+                title,
+                details,
+                editButton,
+                deleteButton,
+                form
+            );
+
             container.appendChild(item);
         });
     }
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_OUT') {
-            window.location.href = 'admin.html';
+    supabaseClient.auth.onAuthStateChange(
+        (event, session) => {
+            if (event === 'SIGNED_OUT') {
+                window.location.href = 'admin.html';
+            }
         }
-    });
+    );
 
     loadProducts();
 </script>
