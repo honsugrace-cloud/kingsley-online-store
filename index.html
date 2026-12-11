@@ -11,7 +11,8 @@
 :root{--navy:#142b45;--blue:#244766;--gold:#f5a623;--bg:#f4f6f8;--ink:#202833;--muted:#687585;--green:#168b50}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
-button,input{font:inherit;cursor:pointer}
+button,input{font:inherit}
+button{cursor:pointer}
 .top{background:#0c2035;color:#e8eef5;text-align:center;padding:8px;font-size:12px}
 .head{background:var(--navy);color:white}
 .headin{max-width:1200px;margin:auto;padding:16px 20px;display:grid;grid-template-columns:230px 1fr auto;gap:18px;align-items:center}
@@ -82,9 +83,13 @@ footer{margin-top:25px;background:#0c2035;color:#dce5ee;text-align:center;paddin
 .bottom{border-top:1px solid #e5e9ef;padding:16px 18px}
 .subtotal{display:flex;justify-content:space-between;font-weight:bold}
 .note{font-size:11px;color:var(--muted);line-height:1.5}
+.customer-fields{display:grid;gap:9px;margin:14px 0}
+.customer-fields label{font-size:12px;font-weight:bold;color:var(--navy)}
+.customer-fields input{width:100%;padding:11px;border:1px solid #ccd5df;border-radius:5px;outline:none;margin-top:5px}
+.customer-fields input:focus{border-color:var(--blue)}
 .checkout{width:100%;background:var(--green);color:white;border:0;border-radius:6px;padding:14px;font-weight:bold}
 .checkout:disabled{opacity:.45;cursor:not-allowed}
-.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;background:var(--navy);color:white;padding:11px 16px;border-radius:6px;z-index:20;transition:.2s}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;background:var(--navy);color:white;padding:11px 16px;border-radius:6px;z-index:20;transition:.2s;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:900px){
 .products{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -202,7 +207,19 @@ main{padding:14px}
 <span id="subtotal">GH₵0.00</span>
 </div>
 <p class="note">Items marked “Ask for price” will be confirmed on WhatsApp. Delivery fees, if any, will also be confirmed before payment.</p>
-<button class="checkout" id="checkout" disabled>Checkout on WhatsApp</button>
+
+<div class="customer-fields">
+<label>
+Your full name
+<input id="customerName" type="text" placeholder="Enter your name" autocomplete="name" required>
+</label>
+<label>
+Your phone number
+<input id="customerPhone" type="tel" placeholder="e.g. 0501234567" autocomplete="tel" required>
+</label>
+</div>
+
+<button class="checkout" id="checkout" disabled>Place Order & Continue to WhatsApp</button>
 </div>
 </aside>
 
@@ -219,16 +236,13 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-let products = [
-    {id:1,name:'Bola Down',category:'Dresses',price:250,image:'IMG-20261204-WA0254.jpg',stock:0},
-    {id:2,name:'Fashion Bola Down',category:'Fashion',price:250,image:'IMG-20261204-WA9430.jpg',stock:0},
-    {id:3,name:'Artist Brush',category:'Drawing Tools',price:null,image:'d493737c29dcb480cffe927a6ec24645.png',stock:0}
-];
+let products = [];
 
 const WHATSAPP_NUMBER = '233509265630';
 const cart = new Map();
 let category = 'All';
 let query = '';
+let checkoutInProgress = false;
 
 const $ = id => document.getElementById(id);
 const money = n => 'GH₵' + Number(n).toFixed(2);
@@ -282,9 +296,9 @@ function renderProducts() {
 }
 
 function updateCount() {
-    let n = [...cart.values()].reduce((a,b) => a+b, 0);
+    const n = [...cart.values()].reduce((a,b) => a+b, 0);
     $('count').textContent = n;
-    $('checkout').disabled = !n;
+    $('checkout').disabled = !n || checkoutInProgress;
 }
 
 function renderCart() {
@@ -292,7 +306,7 @@ function renderCart() {
 
     $('items').innerHTML = rows.length
         ? rows.map(([id,q]) => {
-            let p = products.find(x => x.id === id);
+            const p = products.find(x => x.id === id);
             if (!p) return '';
 
             return `
@@ -316,8 +330,8 @@ function renderCart() {
         }).join('')
         : '<div class="emptycart">🛒<br><br>Your cart is empty.<br>Add products to start your order.</div>';
 
-    let sum = rows.reduce((s,[id,q]) => {
-        let p = products.find(x => x.id === id);
+    const sum = rows.reduce((s,[id,q]) => {
+        const p = products.find(x => x.id === id);
         return s + (p && p.price !== null ? p.price : 0) * q;
     }, 0);
 
@@ -339,21 +353,20 @@ function closeCart() {
 function toast(t) {
     $('toast').textContent = t;
     $('toast').classList.add('show');
-    setTimeout(() => $('toast').classList.remove('show'), 1700);
+    setTimeout(() => $('toast').classList.remove('show'), 3000);
 }
 
 // Add products to cart, respecting available stock.
 $('products').addEventListener('click', e => {
-    let b = e.target.closest('[data-add]');
+    const b = e.target.closest('[data-add]');
     if (!b || b.disabled) return;
 
-    let id = Number(b.dataset.add);
-    let product = products.find(p => p.id === id);
-
+    const id = Number(b.dataset.add);
+    const product = products.find(p => p.id === id);
     if (!product) return;
 
-    let stock = Number(product.stock ?? 0);
-    let currentQuantity = cart.get(id) || 0;
+    const stock = Number(product.stock ?? 0);
+    const currentQuantity = cart.get(id) || 0;
 
     if (currentQuantity >= stock) {
         toast('Sorry, only ' + stock + ' available.');
@@ -367,17 +380,17 @@ $('products').addEventListener('click', e => {
 
 // Cart quantity and remove buttons.
 $('items').addEventListener('click', e => {
-    let p = e.target.closest('[data-plus]');
-    let m = e.target.closest('[data-minus]');
-    let r = e.target.closest('[data-remove]');
+    const p = e.target.closest('[data-plus]');
+    const m = e.target.closest('[data-minus]');
+    const r = e.target.closest('[data-remove]');
 
     if (p) {
-        let id = Number(p.dataset.plus);
-        let product = products.find(x => x.id === id);
+        const id = Number(p.dataset.plus);
+        const product = products.find(x => x.id === id);
 
         if (product) {
-            let stock = Number(product.stock ?? 0);
-            let quantity = cart.get(id) || 0;
+            const stock = Number(product.stock ?? 0);
+            const quantity = cart.get(id) || 0;
 
             if (quantity < stock) {
                 cart.set(id, quantity + 1);
@@ -388,8 +401,8 @@ $('items').addEventListener('click', e => {
     }
 
     if (m) {
-        let id = Number(m.dataset.minus);
-        let n = (cart.get(id) || 0) - 1;
+        const id = Number(m.dataset.minus);
+        const n = (cart.get(id) || 0) - 1;
         if (n > 0) cart.set(id, n);
         else cart.delete(id);
     }
@@ -401,7 +414,7 @@ $('items').addEventListener('click', e => {
 
 // Category buttons.
 $('cats').addEventListener('click', e => {
-    let b = e.target.closest('[data-cat]');
+    const b = e.target.closest('[data-cat]');
     if (!b) return;
 
     category = b.dataset.cat;
@@ -443,43 +456,142 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeCart();
 });
 
-// WhatsApp checkout.
-$('checkout').addEventListener('click', () => {
-    if (!cart.size) return;
+// Save the order in Supabase before opening WhatsApp.
+$('checkout').addEventListener('click', async () => {
+    if (!cart.size || checkoutInProgress) return;
 
-    let lines = [
-        'Hello Kingsley Online Store, I would like to place this order:'
-    ];
+    const customerName = $('customerName').value.trim();
+    const customerPhone = $('customerPhone').value.trim();
 
-    let total = 0;
+    if (customerName.length < 2) {
+        toast('Please enter your full name.');
+        $('customerName').focus();
+        return;
+    }
 
-    for (let [id,q] of cart) {
-        let p = products.find(x => x.id === id);
-        if (!p) continue;
+    const digits = customerPhone.replace(/\D/g, '');
+    if (digits.length < 7) {
+        toast('Please enter a valid phone number.');
+        $('customerPhone').focus();
+        return;
+    }
 
-        if (q > Number(p.stock ?? 0)) {
+    // Check the cart against the latest product information available.
+    const orderItems = [];
+
+    for (const [id, quantity] of cart.entries()) {
+        const product = products.find(p => p.id === id);
+
+        if (!product) {
+            toast('A product in your cart is no longer available.');
+            return;
+        }
+
+        if (quantity <= 0 || quantity > Number(product.stock ?? 0)) {
             toast('Stock changed. Please check your cart.');
             return;
         }
 
-        lines.push(
-            `- ${p.name} x ${q} (${p.price === null ? 'price to be confirmed' : money(p.price) + ' each'})`
-        );
-
-        if (p.price !== null) total += p.price * q;
+        orderItems.push({
+            product_id: Number(id),
+            quantity: Number(quantity)
+        });
     }
 
-    lines.push(
-        '',
-        `Known-price subtotal: ${money(total)}`,
-        'Please confirm availability, final total and delivery details. Thank you!'
-    );
+    // Open a blank tab now so the browser does not block WhatsApp
+    // after the database request finishes.
+    const whatsappWindow = window.open('about:blank', '_blank');
 
-    window.open(
-        'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n')),
-        '_blank',
-        'noopener'
-    );
+    if (!whatsappWindow) {
+        toast('Please allow pop-ups for this website, then try again.');
+        return;
+    }
+
+    checkoutInProgress = true;
+    $('checkout').textContent = 'Saving your order...';
+    updateCount();
+
+    try {
+        const { data: orderId, error } = await supabaseClient.rpc(
+            'create_customer_order',
+            {
+                p_customer_name: customerName,
+                p_customer_phone: customerPhone,
+                p_items: orderItems
+            }
+        );
+
+        if (error) {
+            whatsappWindow.close();
+            console.error('Order save error:', error);
+            toast(error.message || 'Could not save your order. Please try again.');
+            return;
+        }
+
+        if (!orderId) {
+            whatsappWindow.close();
+            toast('The order could not be saved. Please try again.');
+            return;
+        }
+
+        // Build the WhatsApp message only after Supabase confirms the order.
+        const lines = [
+            'Hello Kingsley Online Store, I have submitted an order.',
+            '',
+            'Order number: ' + orderId,
+            'Customer name: ' + customerName,
+            'Customer phone: ' + customerPhone,
+            '',
+            'ORDER DETAILS'
+        ];
+
+        let total = 0;
+
+        for (const item of orderItems) {
+            const product = products.find(p => p.id === item.product_id);
+            if (!product) continue;
+
+            lines.push(
+                '- ' + product.name + ' x ' + item.quantity +
+                ' (' + (product.price === null
+                    ? 'price to be confirmed'
+                    : money(product.price) + ' each') + ')'
+            );
+
+            if (product.price !== null) {
+                total += product.price * item.quantity;
+            }
+        }
+
+        lines.push(
+            '',
+            'Known-price subtotal: ' + money(total),
+            'Order status: Pending confirmation',
+            'Please confirm my order, final total and delivery details. Thank you!'
+        );
+
+        const whatsappUrl =
+            'https://wa.me/' + WHATSAPP_NUMBER +
+            '?text=' + encodeURIComponent(lines.join('\n'));
+
+        // The order is saved. Now send the customer to WhatsApp.
+        whatsappWindow.location.href = whatsappUrl;
+
+        cart.clear();
+        renderCart();
+        closeCart();
+
+        toast('Order #' + orderId + ' saved as Pending!');
+
+    } catch (err) {
+        whatsappWindow.close();
+        console.error('Checkout error:', err);
+        toast('Something went wrong. Please try again.');
+    } finally {
+        checkoutInProgress = false;
+        $('checkout').textContent = 'Place Order & Continue to WhatsApp';
+        updateCount();
+    }
 });
 
 // Load products and stock from Supabase.
@@ -515,7 +627,7 @@ async function loadProductsFromSupabase() {
         stock: Number(p.stock ?? 0)
     }));
 
-    // Keep existing cart quantities within available stock.
+    // Keep cart quantities within available stock.
     for (const [id, quantity] of cart.entries()) {
         const product = products.find(p => p.id === id);
 
