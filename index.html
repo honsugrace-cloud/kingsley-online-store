@@ -49,8 +49,13 @@ main{max-width:1200px;margin:auto;padding:22px}
 .info h3{font-size:15px;min-height:34px;margin:7px 0}
 .price{font-weight:bold;color:var(--navy);margin:0 0 12px}
 .ask{font-size:13px;color:#956313}
+.stock-info{font-size:12px;font-weight:bold;margin:0 0 12px}
+.stock-good{color:#16803c}
+.stock-low{color:#d97706}
+.stock-out{color:#c62828}
 .add{width:100%;background:var(--navy);color:white;border:0;border-radius:5px;padding:11px;font-weight:bold}
 .add:hover{background:var(--blue)}
+.add:disabled{background:#999;cursor:not-allowed}
 .empty{grid-column:1/-1;text-align:center;padding:30px;background:white;border-radius:8px;color:var(--muted)}
 .about,.contact{background:white;border-radius:10px;padding:24px;margin-top:25px;line-height:1.7}
 .about h2,.contact h2{color:var(--navy)}
@@ -72,6 +77,7 @@ footer{margin-top:25px;background:#0c2035;color:#dce5ee;text-align:center;paddin
 .item p{font-size:12px;color:var(--muted);margin:0}
 .qty{display:flex;align-items:center;gap:8px;margin-top:7px}
 .qty button{width:25px;height:25px;border:1px solid #d5dde6;background:white;border-radius:4px}
+.qty button:disabled{opacity:.4;cursor:not-allowed}
 .remove{display:block;border:0;background:none;color:#b33a3a;font-size:11px;padding:5px 0}
 .bottom{border-top:1px solid #e5e9ef;padding:16px 18px}
 .subtotal{display:flex;justify-content:space-between;font-weight:bold}
@@ -213,11 +219,10 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-// Temporary products shown if Supabase cannot load.
 let products = [
-    {id:1,name:'Bola Down',category:'Dresses',price:250,image:'IMG-20261204-WA0254.jpg'},
-    {id:2,name:'Fashion Bola Down',category:'Fashion',price:250,image:'IMG-20261204-WA9430.jpg'},
-    {id:3,name:'Artist Brush',category:'Drawing Tools',price:null,image:'d493737c29dcb480cffe927a6ec24645.png'}
+    {id:1,name:'Bola Down',category:'Dresses',price:250,image:'IMG-20261204-WA0254.jpg',stock:0},
+    {id:2,name:'Fashion Bola Down',category:'Fashion',price:250,image:'IMG-20261204-WA9430.jpg',stock:0},
+    {id:3,name:'Artist Brush',category:'Drawing Tools',price:null,image:'d493737c29dcb480cffe927a6ec24645.png',stock:0}
 ];
 
 const WHATSAPP_NUMBER = '233509265630';
@@ -235,22 +240,44 @@ function renderProducts() {
     );
 
     $('products').innerHTML = list.length
-        ? list.map(p => `
-            <article class="product">
-                <div class="photo">
-                    <img src="${p.image}" alt="${p.name}" loading="lazy"
-                    onerror="this.style.display='none';this.parentElement.innerHTML='<div style=&quot;color:#778493;font-size:12px;padding:12px;text-align:center&quot;>Image not found.<br>Check the image file in GitHub.</div>'">
-                </div>
-                <div class="info">
-                    <div class="kind">${p.category}</div>
-                    <h3>${p.name}</h3>
-                    <p class="price ${p.price === null ? 'ask' : ''}">
-                        ${p.price === null ? 'Ask for price' : money(p.price)}
-                    </p>
-                    <button class="add" data-add="${p.id}">Add to Cart</button>
-                </div>
-            </article>
-        `).join('')
+        ? list.map(p => {
+            const stock = Number(p.stock ?? 0);
+
+            let stockText = 'IN STOCK: ' + stock;
+            let stockClass = 'stock-good';
+            let buttonText = 'Add to Cart';
+            let disabled = '';
+
+            if (stock <= 0) {
+                stockText = 'OUT OF STOCK';
+                stockClass = 'stock-out';
+                buttonText = 'Out of Stock';
+                disabled = 'disabled';
+            } else if (stock <= 5) {
+                stockText = 'LOW STOCK: Only ' + stock + ' left';
+                stockClass = 'stock-low';
+            }
+
+            return `
+                <article class="product">
+                    <div class="photo">
+                        <img src="${p.image}" alt="${p.name}" loading="lazy"
+                        onerror="this.style.display='none';this.parentElement.innerHTML='<div style=&quot;color:#778493;font-size:12px;padding:12px;text-align:center&quot;>Image not found.<br>Check the image file in GitHub.</div>'">
+                    </div>
+                    <div class="info">
+                        <div class="kind">${p.category}</div>
+                        <h3>${p.name}</h3>
+                        <p class="price ${p.price === null ? 'ask' : ''}">
+                            ${p.price === null ? 'Ask for price' : money(p.price)}
+                        </p>
+                        <p class="stock-info ${stockClass}">${stockText}</p>
+                        <button class="add" data-add="${p.id}" ${disabled}>
+                            ${buttonText}
+                        </button>
+                    </div>
+                </article>
+            `;
+        }).join('')
         : '<div class="empty">No products found. Try another search or category.</div>';
 }
 
@@ -266,7 +293,6 @@ function renderCart() {
     $('items').innerHTML = rows.length
         ? rows.map(([id,q]) => {
             let p = products.find(x => x.id === id);
-
             if (!p) return '';
 
             return `
@@ -278,7 +304,7 @@ function renderCart() {
                         <div class="qty">
                             <button data-minus="${id}">−</button>
                             <b>${q}</b>
-                            <button data-plus="${id}">+</button>
+                            <button data-plus="${id}" ${q >= Number(p.stock ?? 0) ? 'disabled' : ''}>+</button>
                         </div>
                         <button class="remove" data-remove="${id}">Remove</button>
                     </div>
@@ -316,14 +342,25 @@ function toast(t) {
     setTimeout(() => $('toast').classList.remove('show'), 1700);
 }
 
-// Add products to cart.
+// Add products to cart, respecting available stock.
 $('products').addEventListener('click', e => {
     let b = e.target.closest('[data-add]');
-    if (!b) return;
+    if (!b || b.disabled) return;
 
     let id = Number(b.dataset.add);
-    cart.set(id, (cart.get(id) || 0) + 1);
+    let product = products.find(p => p.id === id);
 
+    if (!product) return;
+
+    let stock = Number(product.stock ?? 0);
+    let currentQuantity = cart.get(id) || 0;
+
+    if (currentQuantity >= stock) {
+        toast('Sorry, only ' + stock + ' available.');
+        return;
+    }
+
+    cart.set(id, currentQuantity + 1);
     renderCart();
     toast('Added to your cart');
 });
@@ -336,7 +373,18 @@ $('items').addEventListener('click', e => {
 
     if (p) {
         let id = Number(p.dataset.plus);
-        cart.set(id, (cart.get(id) || 0) + 1);
+        let product = products.find(x => x.id === id);
+
+        if (product) {
+            let stock = Number(product.stock ?? 0);
+            let quantity = cart.get(id) || 0;
+
+            if (quantity < stock) {
+                cart.set(id, quantity + 1);
+            } else {
+                toast('No more stock available.');
+            }
+        }
     }
 
     if (m) {
@@ -409,6 +457,11 @@ $('checkout').addEventListener('click', () => {
         let p = products.find(x => x.id === id);
         if (!p) continue;
 
+        if (q > Number(p.stock ?? 0)) {
+            toast('Stock changed. Please check your cart.');
+            return;
+        }
+
         lines.push(
             `- ${p.name} x ${q} (${p.price === null ? 'price to be confirmed' : money(p.price) + ' each'})`
         );
@@ -429,7 +482,7 @@ $('checkout').addEventListener('click', () => {
     );
 });
 
-// Load products from Supabase.
+// Load products and stock from Supabase.
 async function loadProductsFromSupabase() {
     const { data, error } = await supabaseClient
         .from('products')
@@ -438,16 +491,18 @@ async function loadProductsFromSupabase() {
 
     if (error) {
         console.error('Error loading products:', error.message);
-        toast('Could not load products. Showing saved products.');
+        toast('Could not load products. Please refresh.');
         renderProducts();
         renderCart();
         return;
     }
 
     if (!data || data.length === 0) {
-        toast('No products found in your database.');
+        products = [];
+        cart.clear();
         renderProducts();
         renderCart();
+        toast('No products found in your database.');
         return;
     }
 
@@ -456,13 +511,24 @@ async function loadProductsFromSupabase() {
         name: p.name,
         category: p.category,
         price: p.price === null ? null : Number(p.price),
-        image: p.image
+        image: p.image,
+        stock: Number(p.stock ?? 0)
     }));
+
+    // Keep existing cart quantities within available stock.
+    for (const [id, quantity] of cart.entries()) {
+        const product = products.find(p => p.id === id);
+
+        if (!product || product.stock <= 0) {
+            cart.delete(id);
+        } else if (quantity > product.stock) {
+            cart.set(id, product.stock);
+        }
+    }
 
     renderProducts();
     renderCart();
-
-  toast('Products loaded from Supabase!');
+    toast('Products and stock loaded!');
 }
 
 // Start the shop.
